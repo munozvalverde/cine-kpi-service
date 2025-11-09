@@ -1,0 +1,25 @@
+# Add this to your Spring Boot application.yml
+
+# KPI Service Configuration
+kpi:
+  service:
+    url: http://localhost:8000
+    enabled: true
+    timeout: 5000  # milliseconds
+
+# WebClient Configuration (if not already present)
+spring:
+  webflux:
+    base-path: /api
+
+# Example of conditional configuration
+---
+spring:
+  config:
+    activate:
+      on-profile: production
+
+kpi:
+  service:
+    url: https://kpi.your-domain.com
+    enabled: true
