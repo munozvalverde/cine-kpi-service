@@ -1,5 +1,8 @@
 from fastapi import FastAPI, Depends, Query, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
+from fastapi.templating import Jinja2Templates
+from fastapi import Request
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta
 from typing import Optional, List
@@ -17,6 +20,8 @@ app = FastAPI(
     description="Microservice for cinema ticket sales KPI analytics"
 )
 
+templates = Jinja2Templates(directory="app/templates")
+
 # Middleware CORS
 app.add_middleware(
     CORSMiddleware,
@@ -26,9 +31,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-@app.get("/")
-def root():
-    """Endpoint de verificación de salud"""
+@app.get("/", response_class=HTMLResponse)
+async def root(request: Request):
+    """Dashboard visual con gráficos"""
+    return templates.TemplateResponse("dashboard.html", {"request": request})
+
+@app.get("/api")
+def api_root():
+    """Endpoint de verificación de salud de la API"""
     return {
         "service": settings.api_title,
         "version": settings.api_version,
