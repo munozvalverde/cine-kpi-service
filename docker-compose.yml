@@ -1,46 +1,46 @@
-version: '3.8'
-
 services:
-  kpi-service:
+  db:
+    image: postgres:15
+    container_name: cinema-kpi-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 12345678
+      POSTGRES_DB: cine_db
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - cinema-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d cine_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
     build: .
     container_name: cinema-kpi-service
+    environment:
+      DATABASE_URL: postgresql://postgres:12345678@db:5432/cine_db
+      API_TITLE: Cinema KPI Dashboard API
+      API_VERSION: 1.0.0
+      API_HOST: 0.0.0.0
+      API_PORT: 8000
+      CORS_ORIGINS: http://localhost:4200,http://localhost:8080
+      CACHE_TTL: 300
     ports:
       - "8000:8000"
-    environment:
-      - DATABASE_URL=postgresql://kpi_user:kpi_password@kpi-db:5432/cinema_kpi_db
-      - API_HOST=0.0.0.0
-      - API_PORT=8000
-      - CORS_ORIGINS=http://localhost:4200,http://localhost:8080
     depends_on:
-      kpi-db:
+      db:
         condition: service_healthy
+    networks:
+      - cinema-network
     restart: unless-stopped
-    networks:
-      - cinema-network
-
-  kpi-db:
-    image: postgres:15-alpine
-    container_name: cinema-kpi-postgres
-    environment:
-      - POSTGRES_USER=kpi_user
-      - POSTGRES_PASSWORD=kpi_password
-      - POSTGRES_DB=cinema_kpi_db
-    ports:
-      - "5433:5432"  # Different port to avoid conflict with main DB
-    volumes:
-      - kpi_postgres_data:/var/lib/postgresql/data
-      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql
-      - ./database/sample_data.sql:/docker-entrypoint-initdb.d/02-sample.sql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U kpi_user -d cinema_kpi_db"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    networks:
-      - cinema-network
 
 volumes:
-  kpi_postgres_data:
+  postgres_data:
 
 networks:
   cinema-network:

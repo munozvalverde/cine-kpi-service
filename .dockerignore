@@ -1,19 +1,37 @@
-__pycache__
-*.pyc
-*.pyo
-*.pyd
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
 .Python
-env/
 venv/
+env/
+ENV/
 .venv
-.env
-.git
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
 .gitignore
-.dockerignore
-Dockerfile
-docker-compose.yml
-README.md
-tests/
-.pytest_cache
-.coverage
-htmlcov/
+
+# Logs
+*.log
+
+# Database
+*.db
+*.sqlite
+
+# Otros
+.env
+*.md
+!README.md

@@ -5,7 +5,6 @@ from faker import Faker
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta
 import random
-from app.database import SessionLocal
 from app import models
 
 fake = Faker('es_ES')  # Spanish locale
@@ -181,6 +180,7 @@ def main():
     """Main function to populate database"""
     print("Starting database population with fake data...\n")
     
+    from app.database import SessionLocal
     db = SessionLocal()
     try:
         # Clear existing data
